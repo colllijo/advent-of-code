@@ -107,6 +107,20 @@ set(SOURCE_2025
   ${SOURCE_DIR}2025/Day11.cpp
   ${SOURCE_DIR}2025/Day12.cpp
 )
+set(SOURCE_2026
+  ${SOURCE_DIR}2026/Day01.cpp
+  ${SOURCE_DIR}2026/Day02.cpp
+  ${SOURCE_DIR}2026/Day03.cpp
+  ${SOURCE_DIR}2026/Day04.cpp
+  ${SOURCE_DIR}2026/Day05.cpp
+  ${SOURCE_DIR}2026/Day06.cpp
+  ${SOURCE_DIR}2026/Day07.cpp
+  ${SOURCE_DIR}2026/Day08.cpp
+  ${SOURCE_DIR}2026/Day09.cpp
+  ${SOURCE_DIR}2026/Day10.cpp
+  ${SOURCE_DIR}2026/Day11.cpp
+  ${SOURCE_DIR}2026/Day12.cpp
+)
 
 # Set headers
 set(HEADER "${INCLUDE_DIR}AoCYears.hpp")
@@ -209,6 +223,21 @@ set(HEADER_2025
   ${INCLUDE_DIR}2025/Day11.hpp
   ${INCLUDE_DIR}2025/Day12.hpp
 )
+set(HEADER_2026
+  ${INCLUDE_DIR}2026/AoCYear2026.hpp
+  ${INCLUDE_DIR}2026/Day01.hpp
+  ${INCLUDE_DIR}2026/Day02.hpp
+  ${INCLUDE_DIR}2026/Day03.hpp
+  ${INCLUDE_DIR}2026/Day04.hpp
+  ${INCLUDE_DIR}2026/Day05.hpp
+  ${INCLUDE_DIR}2026/Day06.hpp
+  ${INCLUDE_DIR}2026/Day07.hpp
+  ${INCLUDE_DIR}2026/Day08.hpp
+  ${INCLUDE_DIR}2026/Day09.hpp
+  ${INCLUDE_DIR}2026/Day10.hpp
+  ${INCLUDE_DIR}2026/Day11.hpp
+  ${INCLUDE_DIR}2026/Day12.hpp
+)
 
 # Set libraries
 add_subdirectory("${LIBRARY_DIR}coll-aoc-runner")
@@ -223,6 +252,7 @@ add_executable(${EXECUTABLE_NAME} ${SOURCE} ${HEADER}
   ${SOURCE_2016} ${HEADER_2016}
   ${SOURCE_2024} ${HEADER_2024}
   ${SOURCE_2025} ${HEADER_2025}
+  ${SOURCE_2026} ${HEADER_2026}
 )
 
 target_include_directories(${EXECUTABLE_NAME} PRIVATE ${INCLUDE_DIR})
