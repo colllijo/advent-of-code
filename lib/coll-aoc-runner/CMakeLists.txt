@@ -47,11 +47,6 @@ set(HEADER
   "${INCLUDE_DIR}/${LIBRARY_NAME}/math/Math.hpp"
 )
 
-include_directories(
-  "${CMAKE_CURRENT_SOURCE_DIR}${SOURCE_DIR}"
-  "${CMAKE_CURRENT_SOURCE_DIR}${INCLUDE_DIR}"
-)
-
 # Add libraries
 find_package(OpenSSL REQUIRED)
 find_package(nlohmann_json REQUIRED)
@@ -59,10 +54,6 @@ find_package(CURL REQUIRED)
 
 ## Optional sqlite3 for reading session cookie from browser
 find_package(SQLite3 QUIET)
-
-if(SQLite3_FOUND)
-  add_compile_definitions(SQLITE3_FOUND)
-endif()
 
 project(${PROJECT_NAME})
 add_library(${LIBRARY_NAME} STATIC ${HEADER} ${SOURCE})
@@ -82,5 +73,6 @@ target_link_libraries(${LIBRARY_NAME} PRIVATE
 )
 
 if(SQLite3_FOUND)
-  target_link_libraries(${LIBRARY_NAME} PRIVATE ${SQLite3_LIBRARIES})
+  target_compile_definitions(${LIBRARY_NAME} PRIVATE SQLITE3_FOUND)
+  target_link_libraries(${LIBRARY_NAME} PRIVATE SQLite3::SQLite3)
 endif()

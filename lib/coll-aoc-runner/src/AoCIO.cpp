@@ -109,6 +109,11 @@ void AoCIO::printSolveState(AoCSolveState state, bool cached)
 	}
 }
 
+void AoCIO::printUnsolved(int year, int day, int part)
+{
+	std::print("\033[2mYear {:4}  Day {:2}  Part {}: not solved yet\033[0m\n", year, day, part);
+}
+
 void AoCIO::printError(const std::string& error) { std::print("\033[1;31m{}\033[0m\n", error); }
 
 char AoCIO::getChar()

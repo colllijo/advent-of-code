@@ -7,6 +7,7 @@
 #include <mutex>
 #include <queue>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <vector>
 namespace caoc::parallelism
@@ -18,7 +19,7 @@ namespace caoc::parallelism
     ~ThreadPool();
   
     template <typename F, typename... Args>
-    auto enqueue(F&&, Args&&... args) -> std::future<typename std::result_of<F(Args...)>::type>;
+    auto enqueue(F&&, Args&&... args) -> std::future<std::invoke_result_t<F, Args...>>;
 
 	private:
     std::vector<std::thread> m_workers;
@@ -66,9 +67,9 @@ namespace caoc::parallelism
   }
 
   template <typename F, typename... Args>
-  auto ThreadPool::enqueue(F&& f, Args&&... args) -> std::future<typename std::result_of<F(Args...)>::type>
+  auto ThreadPool::enqueue(F&& f, Args&&... args) -> std::future<std::invoke_result_t<F, Args...>>
   {
-    using returnType = typename std::result_of<F(Args...)>::type;
+    using returnType = std::invoke_result_t<F, Args...>;
 
     auto task = std::make_shared<std::packaged_task<returnType()>>(
       std::bind(std::forward<F>(f), std::forward<Args>(args)...)

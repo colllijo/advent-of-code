@@ -6,7 +6,7 @@ set -eou pipefail
 SCRIPT=$(readlink -f "$0")
 SCRIPT_PATH=$(dirname "$SCRIPT")
 
-cmake -S "$SCRIPT_PATH/../" -B "$SCRIPT_PATH/../build" -Wdev -Werror=dev
+cmake -S "$SCRIPT_PATH/../" -B "$SCRIPT_PATH/../build" -Wauthor -Werror=author
 
 cd "$SCRIPT_PATH/../build"
 make

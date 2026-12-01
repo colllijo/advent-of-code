@@ -42,6 +42,33 @@ int AoCRunner::run(int argc, char* argv[])
 {
 	parseArgs(argc, argv);
 
+	if (selector.year != -1)
+	{
+		const auto it = years.find(selector.year);
+		if (it == years.end())
+		{
+			fprintf(stderr, "\033[91mError:\033[0m Year %d is not registered\n", selector.year);
+			return 1;
+		}
+
+		if (selector.day != -1 && !it->second.getDays().contains(selector.day))
+		{
+			fprintf(stderr, "\033[91mError:\033[0m Year %d has no day %d\n", selector.year, selector.day);
+			return 1;
+		}
+	}
+	else if (selector.day != -1)
+	{
+		bool found = false;
+		for (const auto& [year, aocYear] : years) found = found || aocYear.getDays().contains(selector.day);
+
+		if (!found)
+		{
+			fprintf(stderr, "\033[91mError:\033[0m No year has day %d\n", selector.day);
+			return 1;
+		}
+	}
+
 	for (const auto& [year, aocYear] : years)
 	{
 		if (selector.year != -1 && selector.year != year) continue;
@@ -93,6 +120,9 @@ void AoCRunner::runPart(const std::shared_ptr<AoCDay>& aocDay, int year, int day
 		aocIO.printPartResult(year, day, part, result, duration, false);
 	else if (exampleSolved)
 		aocIO.printPartResult(year, day, part, exampleResult, exampleDuration, true);
+	else if (selector.day != -1)
+		// Only report unsolved parts for an explicitly selected day to keep full runs readable
+		aocIO.printUnsolved(year, day, part);
 
 	if (!solved) return;
 

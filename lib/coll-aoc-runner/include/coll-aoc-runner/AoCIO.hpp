@@ -19,6 +19,7 @@ public:
 	void printPartResult(int year, int day, int part, const std::string& result, const std::chrono::high_resolution_clock::duration &duration, bool example);
 	void printFullPartResult(int year, int day, int part, const std::string& result, const std::string& exampleResult, const std::chrono::high_resolution_clock::duration &duration,  const std::chrono::high_resolution_clock::duration &exampleDuration);
 	void printSolveState(AoCSolveState state, bool cached = false);
+	void printUnsolved(int year, int day, int part);
 
   void printError(const std::string& error);
 
