@@ -4,10 +4,32 @@
 #include <unistd.h>
 
 #include <chrono>
+#include <format>
 #include <print>
 #include <string>
 
 #include "AoCStructs.hpp"
+
+namespace
+{
+	// Format a duration with the largest unit that keeps the value >= 1, e.g. "512 ns", "3.270 ms", "1m 04.200s"
+	std::string formatDuration(const std::chrono::high_resolution_clock::duration& duration)
+	{
+		using namespace std::chrono;
+
+		const auto ns = duration_cast<nanoseconds>(duration).count();
+		const double value = static_cast<double>(ns);
+
+		// Thresholds sit just below each boundary so rounding never shows "1000.000 ms" or "60.000 s"
+		if (ns < 1'000) return std::format("{} ns", ns);
+		if (ns < 1'000'000) return std::format("{:.3f} µs", value / 1e3);
+		if (ns < 999'999'500) return std::format("{:.3f} ms", value / 1e6);
+		if (ns < 59'999'500'000) return std::format("{:.3f} s", value / 1e9);
+
+		const auto milliseconds = (ns + 500'000) / 1'000'000;
+		return std::format("{}m {:02}.{:03}s", milliseconds / 60'000, milliseconds % 60'000 / 1'000, milliseconds % 1'000);
+	}
+}  // namespace
 
 bool AoCIO::getConfirmation(const std::string& prompt, bool defaultAnswer)
 {
@@ -44,7 +66,7 @@ void AoCIO::printPartResult(int year, int day, int part, const std::string& resu
 	std::print(" \033[1;37mYear\033[0m: \033[1;32m{:4}\033[0m", year);
 	std::print("\t\033[1;37mDay\033[0m: \033[1;32m{:2}\033[0m", day);
 	std::print("\t\033[1;37mPart\033[0m: \033[1;32m{:2}\033[0m", part);
-	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", duration);
+	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", formatDuration(duration));
 
 	if (example) { std::print("\t\033[1;31mExample\033[0m: \033[1;37m{}\033[0m\n", result); }
 	else
@@ -67,7 +89,7 @@ void AoCIO::printFullPartResult(int year, int day, int part, const std::string& 
 	std::print(" \033[1;37mYear\033[0m: \033[1;32m{:4}\033[0m", year);
 	std::print("\t\033[1;37mDay\033[0m: \033[1;32m{:2}\033[0m", day);
 	std::print("\t\033[1;37mPart\033[0m: \033[1;32m{:2}\033[0m", part);
-	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", exampleDuration);
+	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", formatDuration(exampleDuration));
 	std::print("\t\033[1;31mExample\033[0m: \033[1;37m{}\033[0m", exampleResult);
 	std::print("\n");
 
@@ -76,7 +98,7 @@ void AoCIO::printFullPartResult(int year, int day, int part, const std::string& 
 	std::print(" \033[1;37mYear\033[0m: \033[1;32m{:4}\033[0m", year);
 	std::print("\t\033[1;37mDay\033[0m: \033[1;32m{:2}\033[0m", day);
 	std::print("\t\033[1;37mPart\033[0m: \033[1;32m{:2}\033[0m", part);
-	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", duration);
+	std::print("\t\033[1;37mDuration\033[0m: \033[1;32m{}\033[0m", formatDuration(duration));
 	std::print("\t\033[1;37m Answer\033[0m: \033[1;32m{}\033[0m", result);
 	std::print("\n");
 
