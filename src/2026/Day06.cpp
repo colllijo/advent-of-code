@@ -4,6 +4,7 @@
 #include "coll-aoc-runner/structs/Grid.hpp"
 #include "coll-aoc-runner/structs/Vector2.hpp"
 #include <algorithm>
+#include <cstdint>
 #include <format>
 #include <functional>
 #include <unordered_map>
@@ -49,7 +50,7 @@ tuple<vector<int>, int> findCorners(const unordered_map<int, Node> &nodes)
 	return {corners, dist[corners[1]] + 1};
 }
 
-string Day06_2026::part1(const string &input, bool example)
+caoc::structs::Grid<int> reconstructGrid(const string &input)
 {
 	unordered_map<int, Node> nodes;
 
@@ -116,75 +117,54 @@ string Day06_2026::part1(const string &input, bool example)
 		}
 	}
 
-	return to_string(grid.get(size / 2, size / 2));
+	return grid;
+}
+
+string Day06_2026::part1(const string &input, bool example)
+{
+	auto grid = reconstructGrid(input);
+
+	return to_string(grid.get(grid.width() / 2, grid.height() / 2));
+}
+
+enum Orientation : uint8_t
+{
+	Identity,
+	Rotate90,
+	Rotate180,
+	Rotate270,
+	FlipX,
+	FlipY,
+	FlipRotate90,
+	FlipRotate270
+};
+
+Vector2<int> transform(Vector2<int> vec, Orientation orientation)
+{
+	switch (orientation)
+	{
+	case Orientation::Identity:
+		return {vec.x(), vec.y()};
+	case Orientation::Rotate90:
+		return {-vec.y(), vec.x()};
+	case Orientation::Rotate180:
+		return {-vec.x(), -vec.y()};
+	case Orientation::Rotate270:
+		return {vec.y(), -vec.x()};
+	case Orientation::FlipX:
+		return {-vec.x(), vec.y()};
+	case Orientation::FlipY:
+		return {vec.x(), -vec.y()};
+	case Orientation::FlipRotate90:
+		return {-vec.y(), -vec.x()};
+	case Orientation::FlipRotate270:
+		return {vec.y(), vec.x()};
+	}
 }
 
 string Day06_2026::part2(const string &input, bool example)
 {
-	unordered_map<int, Node> nodes;
-
-	for (const auto &line : caoc::strings::split(input, "\n"))
-	{
-		auto split = caoc::strings::split(line, "-");
-
-		int id = stoi(split[0]);
-		for (const auto &connection : caoc::strings::split(split[1], ","))
-		{
-			int other = stoi(connection);
-
-			if (nodes.contains(id)) { nodes[id].edges.emplace_back(other); }
-			else { nodes[id] = Node{.id = id, .edges = {other}}; }
-
-			if (nodes.contains(other)) { nodes[other].edges.emplace_back(id); }
-			else { nodes[other] = Node{.id = other, .edges = {id}}; }
-		}
-	}
-
-	const auto [corners, size] = findCorners(nodes);
-	unordered_set<int> used	   = {corners[0], corners[1]};
-
-	auto grid = caoc::structs::Grid<int>(size, size, -1);
-	grid.set(0, 0, corners[0]);
-	grid.set(size - 1, 0, corners[1]);
-
-	auto start = corners[0];
-	auto end   = corners[1];
-
-	auto [dist, prev] = caoc::algorithms::findBestPath<int>(start, end,
-		[&nodes](int pos) -> vector<tuple<double, int>>
-		{
-			vector<tuple<double, int>> neighbors;
-
-			for (const auto &edge : nodes.at(pos).edges) { neighbors.push_back({1, edge}); }
-
-			return neighbors;
-		});
-
-	auto next = prev[end];
-
-	int pos = size - 2;
-	while (next.has_value() && next.value() != start)
-	{
-		used.emplace(next.value());
-		grid.set(pos, 0, next.value());
-		pos--;
-		next = prev[next.value()];
-	}
-
-	for (size_t y = 1; y < grid.height(); ++y)
-	{
-		for (size_t x = 0; x < grid.width(); ++x)
-		{
-			for (const auto &edge : nodes[grid.get(x, y - 1)].edges)
-			{
-				if (!used.contains(edge))
-				{
-					grid.set(x, y, edge);
-					used.emplace(edge);
-				}
-			}
-		}
-	}
+	auto grid = reconstructGrid(input);
 
 	array<Vector2<int>, 3> lights{Vector2<int>{47, 30}, Vector2<int>{29, 59}, Vector2<int>{56, 35}};
 
@@ -196,6 +176,9 @@ string Day06_2026::part2(const string &input, bool example)
 	}
 
 	array<Vector2<int>, 3> positions;
+	int meassure = example ? 7 : 2026;
+
+	Vector2<int> meassurePoint;
 
 	for (size_t x = 0; x < grid.width(); ++x)
 	{
@@ -213,78 +196,28 @@ string Day06_2026::part2(const string &input, bool example)
 				positions[2] = Vector2<int>(x, y);
 				break;
 			}
+
+			if (grid.get(x, y) == meassure) { meassurePoint = Vector2<int>(x, y); }
 		}
 	}
 
 	auto center = Vector2<int>(grid.width() / 2, grid.height() / 2);
 	array<Vector2<int>, 3> relations;
 
-	for (size_t i = 0; i < positions.size(); ++i) { relations[i] = center - positions[i]; }
+	for (size_t i = 0; i < positions.size(); ++i) { relations[i] = positions[i] - center; }
 
-	int rotations = 0;
-	int flips	  = 0;
-	Vector2<int> offset;
-	for (; rotations < 4; ++rotations)
+	for (size_t i = 0; i < 8; ++i)
 	{
-		bool matches = true;
-		for (; flips < 3; ++flips)
-		{
-			matches = true;
-			// Flip the relations
-			if (flips == 1)
-			{
-				for (auto &relation : relations) { relation = Vector2<int>(-relation.x(), relation.y()); }
-			}
-			else if (flips == 2)
-			{
-				for (auto &relation : relations) { relation = Vector2<int>(relation.x(), -relation.y()); }
-			}
+		Vector2<int> offset = lights[0] - transform(relations[0], static_cast<Orientation>(i));
 
-			auto position = center - relations[0];
-			offset		  = lights[0] - position;
+		if (lights[1] - offset != transform(relations[1], static_cast<Orientation>(i))) { continue; }
+		if (lights[2] - offset != transform(relations[2], static_cast<Orientation>(i))) { continue; }
 
-			for (size_t j = 1; j < relations.size(); ++j)
-			{
-				if (lights[j] - offset != center - relations[j]) { matches = false; }
-			}
-
-			if (matches) { break; }
-
-			// Unflip the relations
-			if (flips == 1)
-			{
-				for (auto &relation : relations) { relation = Vector2<int>(-relation.x(), relation.y()); }
-			}
-			else if (flips == 2)
-			{
-				for (auto &relation : relations) { relation = Vector2<int>(relation.x(), -relation.y()); }
-			}
-			for (auto &relation : relations) { relation = relation.rotate90(); }
-		}
-
-		if (matches) { break; }
-	}
-
-	rotations %= 4;
-	flips %= 3;
-
-	while (rotations)
-	{
-		grid.rotate90();
-		rotations--;
-	}
-
-	if (flips == 1) { grid.flipVertical(); }
-	else if (flips == 2) { grid.flipHorizontal(); }
-
-	int meassure = example ? 7 : 2026;
-
-	for (size_t x = 0; x < grid.width(); ++x)
-	{
-		for (size_t y = 0; y < grid.height(); ++y)
-		{
-			if (grid.get(x, y) == meassure) { return std::format("{},{}", x + offset.x(), y + offset.y()); }
-		}
+		auto measure = meassurePoint - center;
+		return std::format("{},{}",
+			transform(measure, static_cast<Orientation>(i)).x() + offset.x(),
+			transform(measure, static_cast<Orientation>(i)).y() + offset.y()
+		);
 	}
 
 	return "WARN: light to meassure not found in grid!";
