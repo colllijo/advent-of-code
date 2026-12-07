@@ -42,6 +42,13 @@ namespace caoc::structs
 		std::vector<std::vector<T>> sinisterDiagonals() const;
 		std::vector<std::vector<T>> diagonals() const;
 
+		void rotate90();
+		void rotate180();
+		void rotate270();
+
+		void flipHorizontal();
+		void flipVertical();
+
 		void print() const;
 
 		T &operator()(int x, int y);
@@ -207,6 +214,60 @@ namespace caoc::structs
 		diagonals.insert(diagonals.end(), sinister.begin(), sinister.end());
 
 		return diagonals;
+	}
+
+	template <typename T> void Grid<T>::rotate90()
+	{
+		if (m_grid.empty()) { return; }
+
+		int rows = m_height;
+		int cols = m_width;
+
+		std::vector<std::vector<T>> result(cols, std::vector<T>(rows));
+
+		for (int r = 0; r < rows; ++r)
+		{
+			for (int c = 0; c < cols; ++c) { result[c][rows - 1 - r] = m_grid[r][c]; }
+		}
+
+		m_height = cols;
+		m_width	 = rows;
+		m_grid	 = result;
+	}
+
+	template <typename T> void Grid<T>::rotate180()
+	{
+		flipHorizontal();
+		flipVertical();
+	}
+
+	template <typename T> void Grid<T>::rotate270()
+	{
+		if (m_grid.empty()) { return; }
+
+		int rows = m_height;
+		int cols = m_width;
+
+		std::vector<std::vector<T>> result(cols, std::vector<T>(rows));
+
+		for (int r = 0; r < rows; r++)
+		{
+			for (int c = 0; c < cols; c++) { result[cols - 1 - c][r] = m_grid[r][c]; }
+		}
+
+		m_height = cols;
+		m_width	 = rows;
+		m_grid	 = result;
+	}
+
+	template <typename T> void Grid<T>::flipHorizontal()
+	{
+		for (auto &row : m_grid) { reverse(row.begin(), row.end()); }
+	}
+
+	template <typename T> void Grid<T>::flipVertical()
+	{
+		reverse(m_grid.begin(), m_grid.end());
 	}
 
 	template <typename T> void Grid<T>::print() const
